@@ -27,19 +27,20 @@ internal static class ActionScheduler
 	/// <exception cref="NotSupportedException">
 	/// Thrown if no <see cref="SynchronizationContext" /> is available on the current thread.
 	/// </exception>
-	/// <exception cref="InvalidOperationException">
+	/// <exception cref="ArgumentOutOfRangeException">
 	/// Thrown if <paramref name="intervalSeconds" /> is zero.
 	/// </exception>
 
 	public static Timer Create(uint intervalSeconds, Action onTick)
 	{
-		SynchronizationContext synchronisationContext = SynchronizationContext.Current
+		SynchronizationContext synchronisationContext =
+			SynchronizationContext.Current
 			?? throw new NotSupportedException(
-				Strings.ActionScheduler_Exception_SynchronizationContext_Null);
+					Strings.ActionScheduler_Exception_SynchronizationContext_Null);
 
 		if (intervalSeconds == 0)
 		{
-			throw new InvalidOperationException(
+			throw new ArgumentOutOfRangeException(
 				Strings.ActionScheduler_Exception_RefreshIntervalSeconds_Zero);
 		}
 
@@ -55,7 +56,7 @@ internal static class ActionScheduler
 			(millisecondsPerInterval - millisecondsSucceedingPreviousInterval)
 			% millisecondsPerInterval;
 
-		// Check if the next action execution is scheduled to occur right now.
+		// Check if the next action is scheduled to occur right now.
 
 		if (millisecondsPrecedingNextInterval == 0)
 		{

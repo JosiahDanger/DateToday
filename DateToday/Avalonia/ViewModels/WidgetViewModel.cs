@@ -34,14 +34,16 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 	private readonly WidgetModelMutationService _widgetModelMutationService;
 	private readonly Lazy<IScreenInformationProvider> _screenInformationProvider;
 	private readonly GeometryProvider _geometryProvider;
-	private Timer? _widgetContentUpdateScheduler;
 
 	private readonly bool _isPropertyInitialisationComplete;
+	private Timer? _widgetContentUpdateScheduler;
 
 	private readonly StreamGeometry _lockIcon, _unlockIcon;
 	private bool _isWindowDragAfoot;
 	private Point _cursorLogicalPositionAtWindowDragStart;
 	private Size _cachedWindowSize;
+
+	private bool _isDisposed;
 
 	public WidgetViewModel(
 		IWidgetModelSnapshot widgetModelSnapshot,
@@ -162,13 +164,14 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 	[RelayCommand]
 	private void OnSizeChanged(Size windowSize)
 	{
+		_cachedWindowSize = windowSize;
+
 		if (!_isWindowDragAfoot)
 		{
 			/* The window's SizeChanged event can be raised when it is dragged between monitors that
 			 * use differing scaling factors. Under these circumstances, its position doesn't need
 			 * to be adjusted until the pointer is released. */
 
-			_cachedWindowSize = windowSize;
 			AnchorSelectedWindowCorner();
 		}
 	}
@@ -203,7 +206,15 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 		_widgetContentUpdateScheduler?.Dispose();
 
 		_widgetContentUpdateScheduler =
-			ActionScheduler.Create(Content.RefreshIntervalSeconds, () => UpdateDateTimeText());
+			ActionScheduler.Create(Content.RefreshIntervalSeconds, OnRefreshTick);
+	}
+
+	private void OnRefreshTick()
+	{
+		if (!_isDisposed)
+		{
+			UpdateDateTimeText();
+		}
 	}
 
 	private void UpdateDateTimeText()
@@ -328,10 +339,14 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 		Rect parentScreenWorkingArea = parentScreen.WorkingArea.ToRect(parentScreen.Scaling);
 
 		double logicalPositionMinX = parentScreenWorkingArea.Left;
-		double logicalPositionMaxX = parentScreenWorkingArea.Right - _cachedWindowSize.Width;
+		double logicalPositionMaxX =
+			Math.Max(
+				logicalPositionMinX, parentScreenWorkingArea.Right - _cachedWindowSize.Width);
 
 		double logicalPositionMinY = parentScreenWorkingArea.Top;
-		double logicalPositionMaxY = parentScreenWorkingArea.Bottom - _cachedWindowSize.Height;
+		double logicalPositionMaxY =
+			Math.Max(
+				logicalPositionMinY, parentScreenWorkingArea.Bottom - _cachedWindowSize.Height);
 
 		double constrainedX =
 			Math.Clamp(
@@ -423,6 +438,13 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 
 	public void Dispose()
 	{
+		if (_isDisposed)
+		{
+			return;
+		}
+
+		_isDisposed = true;
+
 		_widgetModelSnapshot.PropertyChanged -= OnWidgetModelPropertyChanged;
 		_widgetContentUpdateScheduler?.Dispose();
 

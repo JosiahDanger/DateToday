@@ -122,7 +122,6 @@ internal sealed class UnhandledExceptionNotifier: IDisposable
 		_isDisposed = true;
 
 		Dispatcher.UIThread.UnhandledException -= _userInterfaceThreadExceptionHandler;
-
 		TaskScheduler.UnobservedTaskException -= _asynchronousOperationExceptionHandler;
 	}
 }
