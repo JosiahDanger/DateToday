@@ -6,6 +6,7 @@ using DateToday.Avalonia.Resources;
 using DateToday.DomainServices;
 using DateToday.Models;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -18,6 +19,12 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 {
 	private static readonly ReadOnlyObservableCollection<CultureInfo> s_availableLocales =
 		GetAvailableLocales();
+
+	private static readonly HashSet<string> s_ordinalDaySuffixSupportedLanguages =
+		[
+			with(StringComparer.OrdinalIgnoreCase),
+			"en"
+		];
 
 	private readonly IWidgetModelSnapshot _widgetModelSnapshot;
 	private readonly WidgetModelMutationService _widgetModelMutationService;
@@ -66,6 +73,10 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 	[ObservableProperty]
 	public partial uint RefreshIntervalSeconds { get; set; }
 
+	public bool IsOrdinalDaySuffixSupported =>
+		DateTimeCulture is not null &&
+		s_ordinalDaySuffixSupportedLanguages.Contains(DateTimeCulture.TwoLetterISOLanguageName);
+
 	public static ReadOnlyObservableCollection<CultureInfo> AvailableLocales => s_availableLocales;
 
 	private static ReadOnlyObservableCollection<CultureInfo> GetAvailableLocales()
@@ -103,14 +114,19 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 
 				break;
 
-			case nameof(DateTimeCulture) when !(GetErrors(nameof(DateTimeCulture)).Any()):
+			case nameof(DateTimeCulture):
 
-				_widgetModelMutationService.MutateContentConfig(
-					content =>
-						content with
-						{
-							DateTimeCulture = this.DateTimeCulture
-						});
+				OnPropertyChanged(nameof(IsOrdinalDaySuffixSupported));
+
+				if (!(GetErrors(nameof(DateTimeCulture)).Any()))
+				{
+					_widgetModelMutationService.MutateContentConfig(
+						content =>
+							content with
+							{
+								DateTimeCulture = this.DateTimeCulture
+							});
+				}
 
 				break;
 
@@ -135,6 +151,15 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 						});
 
 				break;
+
+			case nameof(IsOrdinalDaySuffixSupported):
+
+				if (!IsOrdinalDaySuffixSupported && IsOrdinalDaySuffixEnabled)
+				{
+					IsOrdinalDaySuffixEnabled = false;
+				}
+
+				break;
 		}
 	}
 
@@ -155,7 +180,11 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 		try
 		{
 			string dateTimeText =
-				DateTimeTextFormatter.FormatOrThrow(dateTimeFormat, dateTimeCulture);
+				DateTimeTextFormatter
+				.FormatWithOrdinalDaySuffixOrThrow(
+					dateTimeFormat,
+					dateTimeCulture,
+					contentConfigViewModel.IsOrdinalDaySuffixEnabled);
 
 			/* Yes, this method is used for data validation. But that's no excuse to throw away a
 			 * perfectly good DateTimeText value. Therefore, the new value is sent off via the
@@ -163,7 +192,7 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 
 			WeakReferenceMessenger.Default.Send(new DateTimeTextChangedMessage(dateTimeText));
 		}
-		catch (ValidationException ex)
+		catch (FormatException ex)
 		{
 			return new ValidationResult(ex.Message, [nameof(DateTimeFormat)]);
 		}

@@ -282,4 +282,7 @@ Exception message:
   <data name="ContentConfigViewModel_Exception_DateTimeCulture_Null" xml:space="preserve">
     <value>The DateTimeCulture property has not been initialised.</value>
   </data>
+  <data name="DateTimeTextFormatter_Exception_FormatStringTooLong" xml:space="preserve">
+    <value>The length of the input DateTime format string must not exceed 255 characters.</value>
+  </data>
 </root>

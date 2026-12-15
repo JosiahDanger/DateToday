@@ -277,6 +277,15 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The length of the input DateTime format string must not exceed 255 characters..
+        /// </summary>
+        public static string DateTimeTextFormatter_Exception_FormatStringTooLong {
+            get {
+                return ResourceManager.GetString("DateTimeTextFormatter_Exception_FormatStringTooLong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The GeometryProvider failed to locate StreamGeometry associated with key &apos;{0}&apos;..
         /// </summary>
         public static string GeometryProvider_Exception_FailedToLocateRequestedGeometry {

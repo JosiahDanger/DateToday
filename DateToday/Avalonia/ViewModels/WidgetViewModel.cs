@@ -220,7 +220,9 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 	private void UpdateDateTimeText()
 	{
 		DateTimeText =
-			DateTimeTextFormatter.FormatOrThrow(Content.DateTimeFormat, Content.DateTimeCulture);
+			DateTimeTextFormatter
+			.FormatWithOrdinalDaySuffixOrThrow(
+				Content.DateTimeFormat, Content.DateTimeCulture, Content.IsOrdinalDaySuffixEnabled);
 	}
 
 	/// <summary>
@@ -308,8 +310,8 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 	/// <remarks>
 	/// A target WorkingArea is inferred from the WidgetView window corner opposite the selected
 	/// <see cref="PositionConfig.AnchoredCorner" />. The intent in doing so is to make an educated
-	/// guess, in the event that multiple monitors are connected, as to which monitor the user
-	/// expects to display the widget.
+	/// guess, in the event that the window is currently positioned between monitors, as to which
+	/// monitor the user expects to display the widget.
 	/// </remarks>
 
 	private void FitWindowToWorkingArea()
@@ -399,6 +401,11 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 		}
 
 		if (newValue.DateTimeCulture != oldValue.DateTimeCulture)
+		{
+			UpdateDateTimeText();
+		}
+
+		if (newValue.IsOrdinalDaySuffixEnabled != oldValue.IsOrdinalDaySuffixEnabled)
 		{
 			UpdateDateTimeText();
 		}
