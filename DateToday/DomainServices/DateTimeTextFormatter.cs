@@ -1,53 +1,89 @@
 ﻿using DateToday.Avalonia.Resources;
 using System;
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace DateToday.DomainServices;
 
 internal partial class DateTimeTextFormatter
 {
-	public static string FormatWithOrdinalDaySuffixOrThrow(
-		string format, CultureInfo culture, bool doInsertOrdinalDaySuffix)
-	{
-		DateTime currentDateTime = DateTime.Now;
+	private static readonly CompositeFormat s_ordinalDaySuffixUnsupportedCultureExceptionFormat =
+		CompositeFormat.Parse(
+			Strings
+			.DateTimeTextFormatter_Exception_UnsupportedOrdinalDaySuffixCulture_MessageTemplate);
 
-		if (!doInsertOrdinalDaySuffix
-			|| FindFormatSpecifierPosition('d', format) is not int dayPosition)
+	/// <summary>
+	/// Returns a string representation of an input <see cref="DateTime" /> object, using the input
+	/// format string and <see cref="CultureInfo" /> object, optionally inserting an English
+	/// language ordinal day suffix.
+	/// </summary>
+	/// <param name="dateTimeToFormat">
+	/// The <see cref="DateTime" /> value to format into a string.
+	/// </param>
+	/// <param name="format">
+	/// A standard or custom .NET date and time format string.
+	/// </param>
+	/// <param name="culture">
+	/// The culture whose conventions are used to format the input <see cref="DateTime" /> object.
+	/// </param>
+	/// <param name="doInsertOrdinalDaySuffix">
+	/// <see langword="true" /> to insert an ordinal day suffix after the first unescaped, unquoted,
+	/// standalone <c>d</c> specifier in a custom format string; otherwise,
+	/// <see langword="false" />. An ordinal day suffix is never inserted when
+	/// <paramref name="format" /> is a single-character standard .NET date and time format string.
+	/// </param>
+	/// <returns>
+	/// A formatted string representation of the input <see cref="DateTime" /> object.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="format" /> is <see langword="null" />.
+	/// </exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="culture" /> is <see langword="null" />.
+	/// </exception>
+	/// <exception cref="FormatException">
+	/// <paramref name="format" /> is not a valid date and time format string.
+	/// </exception>
+
+	public static string FormatWithOrdinalDaySuffixOrThrow(
+		DateTime dateTimeToFormat,
+		string format,
+		CultureInfo culture,
+		bool doInsertOrdinalDaySuffix)
+	{
+		ArgumentNullException.ThrowIfNull(format);
+		ArgumentNullException.ThrowIfNull(culture);
+
+		/* "A custom date and time format string consists of two or more characters. Date and time
+		 * formatting methods interpret any single-character string as a standard date and time
+		 * format string."
+		 *
+		 * Source:
+		 * https://learn.microsoft.com/en-gb/dotnet/standard/base-types/custom-date-and-time-format-strings#notes
+		 *
+		 * Therefore, the application will attempt to insert an ordinal day suffix only when the
+		 * input format string has a length of at least two characters. */
+
+		if (doInsertOrdinalDaySuffix
+			&& format.Length > 1
+			&& FindFormatSpecifierPosition('d', format) is int dayPosition)
 		{
-			return FormatOrThrow(currentDateTime, format, culture);
+			int insertIndex = ++dayPosition;
+			string suffix = GetOrdinalDaySuffix(culture, dateTimeToFormat.Day);
+
+			format = $"{format[..insertIndex]}'{suffix}'{format[insertIndex..]}";
 		}
 
-		int splitIndex = ++dayPosition;
-
-		string firstSubstring = format[..splitIndex];
-		string secondSubstring = format[splitIndex..];
-
-		string firstFormat =
-			firstSubstring.Length == 1
-			? "%" + firstSubstring
-			: firstSubstring;
-
-		string secondFormat =
-			secondSubstring.Length == 1
-			? @"\" + secondSubstring
-			: secondSubstring;
-
-		string firstText = FormatOrThrow(currentDateTime, firstFormat, culture);
-
-		string secondText =
-			secondSubstring.Length == 0
-			? string.Empty
-			: FormatOrThrow(currentDateTime, secondFormat, culture);
-
-		return $"{firstText}{GetOrdinalDaySuffix(currentDateTime.Day)}{secondText}";
+		return FormatOrThrow(dateTimeToFormat, format, culture);
 	}
 
-	private static string FormatOrThrow(DateTime dateTime, string format, CultureInfo culture)
+	private static string FormatOrThrow(
+		DateTime dateTimeToFormat, string format, CultureInfo culture)
 	{
 		try
 		{
-			return dateTime.ToString(format, culture);
+			return dateTimeToFormat.ToString(format, culture);
 		}
 		catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException)
 		{
@@ -77,14 +113,9 @@ internal partial class DateTimeTextFormatter
 	/// character exists, or if <paramref name="format" /> is empty, the method will return
 	/// <see langword="null" />.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// Thrown if <paramref name="format" /> is <see langword="null" />.
-	/// </exception>
 
 	private static int? FindFormatSpecifierPosition(char targetFormatSpecifier, string format)
 	{
-		ArgumentNullException.ThrowIfNull(format);
-
 		foreach (Match match in CustomFormatTokeniserRegex().Matches(format))
 		{
 			if (match.Length == 1 && match.Value[0] == targetFormatSpecifier)
@@ -96,14 +127,67 @@ internal partial class DateTimeTextFormatter
 		return null;
 	}
 
-	private static string GetOrdinalDaySuffix(int dayNumberInMonth)
+	/// <summary>
+	/// Gets the ordinal day suffix for a day of the month in the specified culture.
+	/// </summary>
+	/// <param name="culture">
+	/// The culture whose ordinal day suffix rules are applied.
+	/// </param>
+	/// <param name="dayNumberInMonth">
+	/// The day of the month, from 1 to 31.
+	/// </param>
+	/// <returns>
+	/// The suffix to insert after the day number.
+	/// </returns>
+	/// <exception cref="InvalidOperationException">
+	/// <paramref name="culture" /> does not have a supported ordinal day suffix.
+	/// </exception>
+
+	private static string GetOrdinalDaySuffix(CultureInfo culture, int dayNumberInMonth)
 	{
-		return dayNumberInMonth switch
+		static InvalidOperationException CreateUnsupportedCultureException(
+			CultureInfo unsupportedCulture)
+		{
+			string exceptionMessageFriendly =
+				string.Format(
+					CultureInfo.InvariantCulture,
+					s_ordinalDaySuffixUnsupportedCultureExceptionFormat,
+					unsupportedCulture.DisplayName);
+
+			return new InvalidOperationException(exceptionMessageFriendly);
+		}
+
+		if (OrdinalDaySuffixSupportedCultures.GetSupportedCulture(culture)
+			is not OrdinalDaySuffixSupportedCulture locale)
+		{
+			throw CreateUnsupportedCultureException(culture);
+		}
+
+		return locale switch
+		{
+			OrdinalDaySuffixSupportedCulture.English =>
+				GetEnglishOrdinalDaySuffix(dayNumberInMonth),
+
+			OrdinalDaySuffixSupportedCulture.French =>
+				GetFrenchOrdinalDaySuffix(dayNumberInMonth),
+
+			OrdinalDaySuffixSupportedCulture.German => ".",
+
+			_ => throw CreateUnsupportedCultureException(culture)
+		};
+	}
+
+	private static string GetEnglishOrdinalDaySuffix(int dayNumberInMonth) =>
+		dayNumberInMonth switch
 		{
 			1 or 21 or 31 => "st",
 			2 or 22 => "nd",
 			3 or 23 => "rd",
 			_ => "th",
 		};
+
+	private static string GetFrenchOrdinalDaySuffix(int dayNumberInMonth)
+	{
+		return dayNumberInMonth == 1 ? "er" : string.Empty;
 	}
 }

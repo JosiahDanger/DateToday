@@ -12,11 +12,11 @@
 	<!-- Trimming Feature Switches -->
 	<PropertyGroup Condition="'$(PublishAot)' == 'true'">
 		<DebuggerSupport>false</DebuggerSupport>
+		<HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
 		<MetricsSupport>false</MetricsSupport>
 		<StackTraceSupport>false</StackTraceSupport>
 		<UseSizeOptimizedLinq>true</UseSizeOptimizedLinq>
 		<UseSystemResourceKeys>true</UseSystemResourceKeys>
-		<HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
 	</PropertyGroup>
 
 	<!-- NativeAOT Compiler Options -->

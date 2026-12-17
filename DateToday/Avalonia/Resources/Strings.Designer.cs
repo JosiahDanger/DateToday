@@ -277,11 +277,12 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The length of the input DateTime format string must not exceed 255 characters..
+        ///   Looks up a localized string similar to Ordinal day suffix insertion is not supported for culture &apos;{0}&apos;..
         /// </summary>
-        public static string DateTimeTextFormatter_Exception_FormatStringTooLong {
+        public static string DateTimeTextFormatter_Exception_UnsupportedOrdinalDaySuffixCulture_MessageTemplate {
             get {
-                return ResourceManager.GetString("DateTimeTextFormatter_Exception_FormatStringTooLong", resourceCulture);
+                return ResourceManager.GetString("DateTimeTextFormatter_Exception_UnsupportedOrdinalDaySuffixCulture_MessageTemplat" +
+                        "e", resourceCulture);
             }
         }
         
@@ -511,7 +512,7 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The operating system reports that zero monitors are available..
+        ///   Looks up a localized string similar to The operating system reports that no monitors are available..
         /// </summary>
         public static string WidgetView_Exception_NoAvailableMonitors {
             get {

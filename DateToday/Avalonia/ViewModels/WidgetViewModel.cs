@@ -222,7 +222,10 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 		DateTimeText =
 			DateTimeTextFormatter
 			.FormatWithOrdinalDaySuffixOrThrow(
-				Content.DateTimeFormat, Content.DateTimeCulture, Content.IsOrdinalDaySuffixEnabled);
+				DateTime.Now,
+				Content.DateTimeFormat,
+				Content.DateTimeCulture,
+				Content.IsOrdinalDaySuffixEnabled);
 	}
 
 	/// <summary>

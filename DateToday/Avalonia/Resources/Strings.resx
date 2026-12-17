@@ -187,7 +187,7 @@
     <value>icon_settings</value>
   </data>
   <data name="WidgetView_Exception_NoAvailableMonitors" xml:space="preserve">
-    <value>The operating system reports that zero monitors are available.</value>
+    <value>The operating system reports that no monitors are available.</value>
   </data>
   <data name="GeometryProvider_Exception_FailedToLocateRequestedGeometry" xml:space="preserve">
     <value>The GeometryProvider failed to locate StreamGeometry associated with key '{0}'.</value>
@@ -282,7 +282,7 @@ Exception message:
   <data name="ContentConfigViewModel_Exception_DateTimeCulture_Null" xml:space="preserve">
     <value>The DateTimeCulture property has not been initialised.</value>
   </data>
-  <data name="DateTimeTextFormatter_Exception_FormatStringTooLong" xml:space="preserve">
-    <value>The length of the input DateTime format string must not exceed 255 characters.</value>
+  <data name="DateTimeTextFormatter_Exception_UnsupportedOrdinalDaySuffixCulture_MessageTemplate" xml:space="preserve">
+    <value>Ordinal day suffix insertion is not supported for culture '{0}'.</value>
   </data>
 </root>

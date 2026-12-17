@@ -6,7 +6,6 @@ using DateToday.Avalonia.Resources;
 using DateToday.DomainServices;
 using DateToday.Models;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -19,12 +18,6 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 {
 	private static readonly ReadOnlyObservableCollection<CultureInfo> s_availableLocales =
 		GetAvailableLocales();
-
-	private static readonly HashSet<string> s_ordinalDaySuffixSupportedLanguages =
-		[
-			with(StringComparer.OrdinalIgnoreCase),
-			"en"
-		];
 
 	private readonly IWidgetModelSnapshot _widgetModelSnapshot;
 	private readonly WidgetModelMutationService _widgetModelMutationService;
@@ -74,8 +67,8 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 	public partial uint RefreshIntervalSeconds { get; set; }
 
 	public bool IsOrdinalDaySuffixSupported =>
-		DateTimeCulture is not null &&
-		s_ordinalDaySuffixSupportedLanguages.Contains(DateTimeCulture.TwoLetterISOLanguageName);
+		OrdinalDaySuffixSupportedCultures.IsSupported(DateTimeCulture) &&
+		DateTimeFormat.Length > 1;
 
 	public static ReadOnlyObservableCollection<CultureInfo> AvailableLocales => s_availableLocales;
 
@@ -104,6 +97,8 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 		switch (e.PropertyName)
 		{
 			case nameof(DateTimeFormat) when !(GetErrors(nameof(DateTimeFormat)).Any()):
+
+				OnPropertyChanged(nameof(IsOrdinalDaySuffixSupported));
 
 				_widgetModelMutationService.MutateContentConfig(
 					content =>
@@ -182,6 +177,7 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 			string dateTimeText =
 				DateTimeTextFormatter
 				.FormatWithOrdinalDaySuffixOrThrow(
+					DateTime.Now,
 					dateTimeFormat,
 					dateTimeCulture,
 					contentConfigViewModel.IsOrdinalDaySuffixEnabled);
