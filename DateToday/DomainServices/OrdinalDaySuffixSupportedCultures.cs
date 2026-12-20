@@ -11,9 +11,7 @@ internal enum OrdinalDaySuffixSupportedCulture
 
 internal static class OrdinalDaySuffixSupportedCultures
 {
-	public static bool IsSupported(CultureInfo? culture) =>
-		culture is not null
-		&& GetSupportedCulture(culture) is not null;
+	public static bool IsSupported(CultureInfo culture) => GetSupportedCulture(culture) is not null;
 
 	public static OrdinalDaySuffixSupportedCulture? GetSupportedCulture(CultureInfo culture) =>
 		culture.TwoLetterISOLanguageName switch

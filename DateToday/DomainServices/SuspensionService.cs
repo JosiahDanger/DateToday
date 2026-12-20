@@ -63,14 +63,14 @@ internal static class SuspensionService
 		}
 		catch (Exception ex)
 		{
-			string exceptionMessageFriendly =
+			string failedToPersistStateExceptionMessage =
 				string.Format(
 					CultureInfo.InvariantCulture,
 					s_failedToPersistStateExceptionFormat,
 					s_dateTodayConfigDirectoryPath,
 					ex.Message);
 
-			throw new IOException(exceptionMessageFriendly, ex);
+			throw new IOException(failedToPersistStateExceptionMessage, ex);
 		}
 	}
 
@@ -106,14 +106,14 @@ internal static class SuspensionService
 		}
 		catch (Exception ex)
 		{
-			string exceptionMessageFriendly =
+			string failedToDeserialiseStateExceptionMessage =
 				string.Format(
 					CultureInfo.InvariantCulture,
 					s_failedToDeserialiseStateExceptionFormat,
 					s_dateTodayConfigDirectoryPath,
 					ex.Message);
 
-			throw new IOException(exceptionMessageFriendly, ex);
+			throw new IOException(failedToDeserialiseStateExceptionMessage, ex);
 		}
 	}
 }

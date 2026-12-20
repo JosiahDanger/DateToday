@@ -18,14 +18,14 @@ using System.Threading;
 namespace DateToday.Avalonia.ViewModels;
 
 /// <summary>
-/// The primary purpose of WidgetViewModel is to reflect in the <see cref="WidgetView" /> via
-/// unidirectional binding the current mutable state of the singleton <see cref="WidgetModel" />.
+/// Reflects in the <see cref="WidgetView" /> the current mutable state of the singleton
+/// <see cref="WidgetModel" />. The WidgetViewModel can update the WidgetModel's
+/// <see cref="WidgetModel.Position" /> property only; it otherwise does not mutate the WidgetModel.
 /// </summary>
 /// <remarks>
-/// In WidgetViewModel, WidgetModel state is accessed through a read-only
-/// <see cref="IWidgetModelSnapshot" />, which ensures at compile time that the WidgetViewModel does
-/// not mutate the WidgetModel state directly. The intent here is to prevent the possible occurence
-/// of binding feedback loops.
+/// WidgetModel state is accessed through a read-only <see cref="IWidgetModelSnapshot" />, which
+/// ensures at compile time that the WidgetViewModel does not mutate the WidgetModel state directly.
+/// The intent here is to prevent the possible occurence of binding feedback loops.
 /// </remarks>
 
 internal sealed partial class WidgetViewModel : ObservableObject, IPositionController, IDisposable
@@ -93,7 +93,7 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 	public partial string? DateTimeText { get; private set; }
 
 	/// <summary>
-	/// Controls the logical position of the <see cref="WidgetView" /> window's origin.
+	/// Controls the logical position of the <see cref="WidgetView" /> window's origin point.
 	/// </summary>
 	/// <remarks>
 	/// Avalonia measures logical space using a floating-point co-ordinate system, whereas the pixel
@@ -314,7 +314,7 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 	/// A target WorkingArea is inferred from the WidgetView window corner opposite the selected
 	/// <see cref="PositionConfig.AnchoredCorner" />. The intent in doing so is to make an educated
 	/// guess, in the event that the window is currently positioned between monitors, as to which
-	/// monitor the user expects to display the widget.
+	/// monitor the user intends to display it.
 	/// </remarks>
 
 	private void FitWindowToWorkingArea()

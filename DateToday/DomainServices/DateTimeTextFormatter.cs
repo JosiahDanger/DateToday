@@ -15,8 +15,8 @@ internal partial class DateTimeTextFormatter
 
 	/// <summary>
 	/// Returns a string representation of an input <see cref="DateTime" /> object, using the input
-	/// format string and <see cref="CultureInfo" /> object, optionally inserting an English
-	/// language ordinal day suffix.
+	/// format string and <see cref="CultureInfo" /> object, optionally inserting an ordinal day
+	/// suffix.
 	/// </summary>
 	/// <param name="dateTimeToFormat">
 	/// The <see cref="DateTime" /> value to format into a string.
@@ -148,13 +148,13 @@ internal partial class DateTimeTextFormatter
 		static InvalidOperationException CreateUnsupportedCultureException(
 			CultureInfo unsupportedCulture)
 		{
-			string exceptionMessageFriendly =
+			string unsupportedCultureExceptionMessage =
 				string.Format(
 					CultureInfo.InvariantCulture,
 					s_ordinalDaySuffixUnsupportedCultureExceptionFormat,
 					unsupportedCulture.DisplayName);
 
-			return new InvalidOperationException(exceptionMessageFriendly);
+			return new InvalidOperationException(unsupportedCultureExceptionMessage);
 		}
 
 		if (OrdinalDaySuffixSupportedCultures.GetSupportedCulture(culture)

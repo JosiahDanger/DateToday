@@ -23,6 +23,8 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 	private readonly WidgetModelMutationService _widgetModelMutationService;
 	private readonly bool _isPropertyInitialisationComplete;
 
+	private string _cachedDateTimeText = string.Empty;
+
 	public ContentConfigViewModel(
 		IWidgetModelSnapshot widgetModelSnapshot,
 		WidgetModelMutationService widgetModelMutationService)
@@ -30,15 +32,14 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 		_widgetModelSnapshot = widgetModelSnapshot;
 		_widgetModelMutationService = widgetModelMutationService;
 
+		DateTimeFormat = _widgetModelSnapshot.Content.DateTimeFormat;
 		DateTimeCulture = _widgetModelSnapshot.Content.DateTimeCulture;
 		IsOrdinalDaySuffixEnabled = _widgetModelSnapshot.Content.IsOrdinalDaySuffixEnabled;
 		RefreshIntervalSeconds = _widgetModelSnapshot.Content.RefreshIntervalSeconds;
 
-		/* Initialisation of DateTimeFormat will call ValidateDateTimeFormat(…), which in turn
-		 * requires DateTimeCulture to be initialised. Therefore, DateTimeFormat must be initialised
-		 * after DateTimeCulture. */
-
-		DateTimeFormat = _widgetModelSnapshot.Content.DateTimeFormat;
+		IsOrdinalDaySuffixSupported =
+			DateTimeFormat.Length > 1 &&
+			OrdinalDaySuffixSupportedCultures.IsSupported(DateTimeCulture);
 
 		_isPropertyInitialisationComplete = true;
 	}
@@ -64,13 +65,159 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 	public partial bool IsOrdinalDaySuffixEnabled { get; set; }
 
 	[ObservableProperty]
+	// The Required attribute has no effect on this field.
 	public partial uint RefreshIntervalSeconds { get; set; }
 
-	public bool IsOrdinalDaySuffixSupported =>
-		OrdinalDaySuffixSupportedCultures.IsSupported(DateTimeCulture) &&
-		DateTimeFormat.Length > 1;
+	[ObservableProperty]
+	public partial bool IsOrdinalDaySuffixSupported { get; set; }
 
 	public static ReadOnlyObservableCollection<CultureInfo> AvailableLocales => s_availableLocales;
+
+	public static ValidationResult? ValidateDateTimeFormat(
+		string dateTimeFormat, ValidationContext context)
+	{
+		if (context.ObjectInstance is not ContentConfigViewModel contentConfigViewModel)
+		{
+			throw new InvalidOperationException(
+				Strings.ContentConfigViewModel_Exception_UnsupportedValidationContext);
+		}
+
+		/* It has been observed that a value of null will be assigned to the DateTimeCulture field
+		 * when the user deletes its contents. Therefore, it is necessary here to read directly from
+		 * the WidgetModel. */
+
+		CultureInfo lastValidCulture =
+			contentConfigViewModel._widgetModelSnapshot.Content.DateTimeCulture;
+
+		if (contentConfigViewModel._isPropertyInitialisationComplete)
+		{
+			try
+			{
+				contentConfigViewModel._cachedDateTimeText =
+					DateTimeTextFormatter.FormatWithOrdinalDaySuffixOrThrow(
+						DateTime.Now,
+						dateTimeFormat,
+						lastValidCulture,
+						contentConfigViewModel.IsOrdinalDaySuffixEnabled);
+			}
+			catch (FormatException ex)
+			{
+				return new ValidationResult(ex.Message, [nameof(DateTimeFormat)]);
+			}
+		}
+
+		return ValidationResult.Success;
+	}
+
+	protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+	{
+		/* Darp.MvvmValidator executes ViewModel validation logic within base.OnPropertyChanged(…).
+		 * It is not possible to determine the validity of any given field until this process
+		 * occurs. */
+
+		base.OnPropertyChanged(e);
+
+		if (!_isPropertyInitialisationComplete)
+		{
+			return;
+		}
+
+		bool isDateTimeFormatValid = false;
+		bool isDateTimeCultureValid = false;
+
+		if (e.PropertyName == nameof(DateTimeFormat) || e.PropertyName == nameof(DateTimeCulture))
+		{
+			isDateTimeFormatValid = !GetErrors(nameof(DateTimeFormat)).Any();
+			isDateTimeCultureValid = !GetErrors(nameof(DateTimeCulture)).Any();
+
+			IsOrdinalDaySuffixSupported =
+				isDateTimeFormatValid &&
+				isDateTimeCultureValid &&
+				DateTimeFormat.Length > 1 &&
+				OrdinalDaySuffixSupportedCultures.IsSupported(DateTimeCulture);
+		}
+
+		switch (e.PropertyName)
+		{
+			case nameof(DateTimeFormat):
+
+				if (!isDateTimeFormatValid)
+				{
+					break;
+				}
+
+				_widgetModelMutationService.MutateContentConfig(
+					content =>
+						content with
+						{
+							DateTimeFormat = this.DateTimeFormat
+						});
+
+				WeakReferenceMessenger.Default.Send(
+					new DateTimeTextChangedMessage(_cachedDateTimeText));
+
+				break;
+
+			case nameof(DateTimeCulture):
+
+				if (!isDateTimeCultureValid)
+				{
+					break;
+				}
+
+				_widgetModelMutationService.MutateContentConfig(
+				content =>
+					content with
+					{
+						DateTimeCulture = this.DateTimeCulture
+					});
+
+				break;
+		}
+	}
+
+	partial void OnIsOrdinalDaySuffixSupportedChanged(bool value)
+	{
+		if (!_isPropertyInitialisationComplete)
+		{
+			return;
+		}
+
+		if (!IsOrdinalDaySuffixSupported && IsOrdinalDaySuffixEnabled)
+		{
+			IsOrdinalDaySuffixEnabled = false;
+		}
+	}
+
+	partial void OnIsOrdinalDaySuffixEnabledChanged(bool value)
+	{
+		if (!_isPropertyInitialisationComplete)
+		{
+			return;
+		}
+
+		_widgetModelMutationService.MutateContentConfig(
+			content =>
+				content with
+				{
+					IsOrdinalDaySuffixEnabled = this.IsOrdinalDaySuffixEnabled
+				});
+	}
+
+	partial void OnRefreshIntervalSecondsChanged(uint value)
+	{
+		if (!_isPropertyInitialisationComplete)
+		{
+			return;
+		}
+
+		_widgetModelMutationService.MutateContentConfig(
+			content =>
+				content with
+				{
+					RefreshIntervalSeconds = this.RefreshIntervalSeconds
+				});
+	}
 
 	private static ReadOnlyObservableCollection<CultureInfo> GetAvailableLocales()
 	{
@@ -83,116 +230,5 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 			[with(allLocalesOrderedEnumerable)];
 
 		return new ReadOnlyObservableCollection<CultureInfo>(allLocalesObservableCollection);
-	}
-
-	protected override void OnPropertyChanged(PropertyChangedEventArgs e)
-	{
-		base.OnPropertyChanged(e);
-
-		if (!_isPropertyInitialisationComplete)
-		{
-			return;
-		}
-
-		switch (e.PropertyName)
-		{
-			case nameof(DateTimeFormat) when !(GetErrors(nameof(DateTimeFormat)).Any()):
-
-				OnPropertyChanged(nameof(IsOrdinalDaySuffixSupported));
-
-				_widgetModelMutationService.MutateContentConfig(
-					content =>
-						content with
-						{
-							DateTimeFormat = this.DateTimeFormat
-						});
-
-				break;
-
-			case nameof(DateTimeCulture):
-
-				OnPropertyChanged(nameof(IsOrdinalDaySuffixSupported));
-
-				if (!(GetErrors(nameof(DateTimeCulture)).Any()))
-				{
-					_widgetModelMutationService.MutateContentConfig(
-						content =>
-							content with
-							{
-								DateTimeCulture = this.DateTimeCulture
-							});
-				}
-
-				break;
-
-			case nameof(IsOrdinalDaySuffixEnabled):
-
-				_widgetModelMutationService.MutateContentConfig(
-					content =>
-						content with
-						{
-							IsOrdinalDaySuffixEnabled = this.IsOrdinalDaySuffixEnabled
-						});
-
-				break;
-
-			case nameof(RefreshIntervalSeconds):
-
-				_widgetModelMutationService.MutateContentConfig(
-					content =>
-						content with
-						{
-							RefreshIntervalSeconds = this.RefreshIntervalSeconds
-						});
-
-				break;
-
-			case nameof(IsOrdinalDaySuffixSupported):
-
-				if (!IsOrdinalDaySuffixSupported && IsOrdinalDaySuffixEnabled)
-				{
-					IsOrdinalDaySuffixEnabled = false;
-				}
-
-				break;
-		}
-	}
-
-	public static ValidationResult? ValidateDateTimeFormat(
-		string dateTimeFormat, ValidationContext context)
-	{
-		if (context.ObjectInstance is not ContentConfigViewModel contentConfigViewModel)
-		{
-			throw new InvalidOperationException(
-				Strings.ContentConfigViewModel_Exception_UnsupportedValidationContext);
-		}
-
-		CultureInfo dateTimeCulture =
-			contentConfigViewModel.DateTimeCulture
-			?? throw new InvalidOperationException(
-				Strings.ContentConfigViewModel_Exception_DateTimeCulture_Null);
-
-		try
-		{
-			string dateTimeText =
-				DateTimeTextFormatter
-				.FormatWithOrdinalDaySuffixOrThrow(
-					DateTime.Now,
-					dateTimeFormat,
-					dateTimeCulture,
-					contentConfigViewModel.IsOrdinalDaySuffixEnabled);
-
-			/* Yes, this method is used for data validation. But that's no excuse to throw away a
-			 * perfectly good DateTimeText value. Therefore, the new value is sent off via the
-			 * WeakReferenceMessenger, for use by the WidgetViewModel. */
-
-			WeakReferenceMessenger.Default.Send(new DateTimeTextChangedMessage(dateTimeText));
-		}
-		catch (FormatException ex)
-		{
-			return new ValidationResult(ex.Message, [nameof(DateTimeFormat)]);
-		}
-
-		return ValidationResult.Success;
 	}
 }

@@ -6,7 +6,7 @@ namespace DateToday.Models;
 internal static class WidgetModelFactory
 {
 	/// <summary>
-	/// Should a persisted <see cref="WidgetModelDto" /> already exist on disk, this method will
+	/// Should a persisted <see cref="WidgetModelDto" /> already exist on disc, this method will
 	/// attempt to deserialise it into a <see cref="WidgetModel" />.
 	/// </summary>
 	/// <returns>
@@ -26,6 +26,13 @@ internal static class WidgetModelFactory
 			SuspensionService.LoadState<WidgetModelDto>(typeInfo);
 
 		return restoredStateDtoOrNull?.ToModel();
+
+		/* TODO
+		 *
+		 * If no exception was thrown, then the persisted WidgetModel is syntactically valid. But
+		 * it might not be logically valid, according to DateToday 'business logic'. For example,
+		 * ordinal day suffix insertion might be enabled for an unsupported culture. So the logical
+		 * validity of the persisted WidgetModel needs to be verified and corrected. */
 	}
 
 	public static WidgetModel CreateDefault() =>
