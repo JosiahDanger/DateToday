@@ -268,6 +268,15 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Validation of the provided date / time format has demonstrated that your input would generate an empty string, or one that consists only of whitespace..
+        /// </summary>
+        public static string ContentConfigViewModel_Validation_DateTimeFormat_InputGeneratedEmptyString {
+            get {
+                return ResourceManager.GetString("ContentConfigViewModel_Validation_DateTimeFormat_InputGeneratedEmptyString", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The provided date / time format is invalid..
         /// </summary>
         public static string DateTimeTextFormatter_Exception_DateTimeFormat_Invalid {

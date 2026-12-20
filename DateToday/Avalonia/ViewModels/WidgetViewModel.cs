@@ -19,13 +19,18 @@ namespace DateToday.Avalonia.ViewModels;
 
 /// <summary>
 /// Reflects in the <see cref="WidgetView" /> the current mutable state of the singleton
-/// <see cref="WidgetModel" />. The WidgetViewModel can update the WidgetModel's
-/// <see cref="WidgetModel.Position" /> property only; it otherwise does not mutate the WidgetModel.
+/// <see cref="WidgetModel" />.
 /// </summary>
 /// <remarks>
+/// <para>
 /// WidgetModel state is accessed through a read-only <see cref="IWidgetModelSnapshot" />, which
 /// ensures at compile time that the WidgetViewModel does not mutate the WidgetModel state directly.
 /// The intent here is to prevent the possible occurence of binding feedback loops.
+/// </para>
+/// <para>
+/// The WidgetViewModel can update via the <see cref="WidgetModelMutationService" /> the
+/// <see cref="WidgetModel.Position" /> property only; it otherwise does not mutate the WidgetModel.
+/// </para>
 /// </remarks>
 
 internal sealed partial class WidgetViewModel : ObservableObject, IPositionController, IDisposable
@@ -263,7 +268,8 @@ internal sealed partial class WidgetViewModel : ObservableObject, IPositionContr
 	}
 
 	/// <summary>
-	/// Calculates the logical position of the <see cref="WidgetView" /> window's specified corner.
+	/// Calculates the logical position of the <see cref="WidgetView" /> window's specified corner,
+	/// using as a reference point the logical position of its origin.
 	/// </summary>
 	/// <param name="corner">
 	/// The <see cref="CornerIdentifier" /> of the corner whose logical position will be calculated.

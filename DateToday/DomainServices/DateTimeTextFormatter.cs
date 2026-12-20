@@ -16,8 +16,12 @@ internal partial class DateTimeTextFormatter
 	/// <summary>
 	/// Returns a string representation of an input <see cref="DateTime" /> object, using the input
 	/// format string and <see cref="CultureInfo" /> object, optionally inserting an ordinal day
-	/// suffix.
+	/// suffix (for supported cultures).
 	/// </summary>
+	/// <remarks>
+	/// <see cref="OrdinalDaySuffixSupportedCulture" /> acts as a list of cultures for which ordinal
+	/// day suffix insertion is supported.
+	/// </remarks>
 	/// <param name="dateTimeToFormat">
 	/// The <see cref="DateTime" /> value to format into a string.
 	/// </param>
@@ -37,13 +41,18 @@ internal partial class DateTimeTextFormatter
 	/// A formatted string representation of the input <see cref="DateTime" /> object.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="format" /> is <see langword="null" />.
+	/// Thrown when <paramref name="format" /> is <see langword="null" />.
 	/// </exception>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="culture" /> is <see langword="null" />.
+	/// Thrown when <paramref name="culture" /> is <see langword="null" />.
 	/// </exception>
 	/// <exception cref="FormatException">
-	/// <paramref name="format" /> is not a valid date and time format string.
+	/// Thrown when <paramref name="format" /> is not a valid date and time format string.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// Thrown when the method attempts to generate an ordinal day suffix for an unsupported
+	/// culture. <see cref="OrdinalDaySuffixSupportedCulture" /> acts as a list of cultures for
+	/// which ordinal day suffix insertion is supported.
 	/// </exception>
 
 	public static string FormatWithOrdinalDaySuffixOrThrow(
@@ -70,9 +79,9 @@ internal partial class DateTimeTextFormatter
 			&& FindFormatSpecifierPosition('d', format) is int dayPosition)
 		{
 			int insertIndex = ++dayPosition;
-			string suffix = GetOrdinalDaySuffix(culture, dateTimeToFormat.Day);
+			string ordinalDaySuffix = GetOrdinalDaySuffix(culture, dateTimeToFormat.Day);
 
-			format = $"{format[..insertIndex]}'{suffix}'{format[insertIndex..]}";
+			format = $"{format[..insertIndex]}'{ordinalDaySuffix}'{format[insertIndex..]}";
 		}
 
 		return FormatOrThrow(dateTimeToFormat, format, culture);
@@ -140,7 +149,7 @@ internal partial class DateTimeTextFormatter
 	/// The suffix to insert after the day number.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
-	/// <paramref name="culture" /> does not have a supported ordinal day suffix.
+	/// Thrown when <paramref name="culture" /> is unsupported.
 	/// </exception>
 
 	private static string GetOrdinalDaySuffix(CultureInfo culture, int dayNumberInMonth)

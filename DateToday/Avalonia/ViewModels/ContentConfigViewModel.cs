@@ -14,10 +14,36 @@ using System.Linq;
 
 namespace DateToday.Avalonia.ViewModels;
 
+/// <summary>
+/// Exposes the <see cref="WidgetModel.Content" /> domain, such that it may be mutated via the
+/// <see cref="Views.ContentConfigView" />.
+/// </summary>
+/// <remarks>
+/// <para>
+/// In order to facilitate trimming and NativeAOT compilation, data validation is handled by the
+/// Darp.MvvmValidator package. Note that the current validity of the ContentConfigViewModel is
+/// assessed during execution of <see cref="ValidatingObservableObject.OnPropertyChanged" />; it is
+/// not possible to determine the validity of any given field until this process occurs.
+/// </para>
+/// <para>
+/// Validation of the <see cref="DateTimeFormat" /> field via <see cref="ValidateDateTimeFormat" />
+/// might seem unintuitive at first. Consider that, in order to test whether an input format string
+/// is valid, it is necessary to format a <see cref="DateTime" /> object using it. Therefore, the
+/// validation process always produces a formatted string representation of the input DateTime
+/// object. I have decided that the app should actually use this formatted string. The alternative
+/// would be to throw it away, and instruct the <see cref="WidgetViewModel" /> to generate a new one
+/// when the WidgetModel's <see cref="ContentConfig.DateTimeFormat" /> is updated. Instead, the new
+/// <see cref="ContentConfig.DateTimeText" /> value is sent to the WidgetModel via the
+/// <see cref="WeakReferenceMessenger" />. This occurs in
+/// <see cref="OnPropertyChanged(PropertyChangedEventArgs)" />.
+/// </para>
+/// </remarks>
+
 internal sealed partial class ContentConfigViewModel : ValidatingObservableObject
 {
 	private static readonly ReadOnlyObservableCollection<CultureInfo> s_availableLocales =
-		GetAvailableLocales();
+		new([with(CultureInfo.GetCultures(CultureTypes.SpecificCultures)
+							 .OrderBy(culture => culture.DisplayName))]);
 
 	private readonly IWidgetModelSnapshot _widgetModelSnapshot;
 	private readonly WidgetModelMutationService _widgetModelMutationService;
@@ -69,7 +95,9 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 	public partial uint RefreshIntervalSeconds { get; set; }
 
 	[ObservableProperty]
-	public partial bool IsOrdinalDaySuffixSupported { get; set; }
+	/* The ContentConfigView is expected to bind to this field the visibility of its
+	 * IsOrdinalDaySuffixEnabled control switch. */
+	public partial bool IsOrdinalDaySuffixSupported { get; private set; }
 
 	public static ReadOnlyObservableCollection<CultureInfo> AvailableLocales => s_availableLocales;
 
@@ -99,6 +127,14 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 						dateTimeFormat,
 						lastValidCulture,
 						contentConfigViewModel.IsOrdinalDaySuffixEnabled);
+
+				if (string.IsNullOrWhiteSpace(contentConfigViewModel._cachedDateTimeText))
+				{
+					return new ValidationResult(
+						Strings.
+						ContentConfigViewModel_Validation_DateTimeFormat_InputGeneratedEmptyString,
+						[nameof(DateTimeFormat)]);
+				}
 			}
 			catch (FormatException ex)
 			{
@@ -129,6 +165,16 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 		{
 			isDateTimeFormatValid = !GetErrors(nameof(DateTimeFormat)).Any();
 			isDateTimeCultureValid = !GetErrors(nameof(DateTimeCulture)).Any();
+
+			/* "A custom date and time format string consists of two or more characters. Date and
+			 * time formatting methods interpret any single-character string as a standard date and
+			 * time format string."
+			 *
+			 * Source:
+			 * https://learn.microsoft.com/en-gb/dotnet/standard/base-types/custom-date-and-time-format-strings#notes
+			 *
+			 * Therefore, the application will attempt to insert an ordinal day suffix only when the
+			 * input format string has a length of at least two characters. */
 
 			IsOrdinalDaySuffixSupported =
 				isDateTimeFormatValid &&
@@ -217,18 +263,5 @@ internal sealed partial class ContentConfigViewModel : ValidatingObservableObjec
 				{
 					RefreshIntervalSeconds = this.RefreshIntervalSeconds
 				});
-	}
-
-	private static ReadOnlyObservableCollection<CultureInfo> GetAvailableLocales()
-	{
-		IOrderedEnumerable<CultureInfo> allLocalesOrderedEnumerable =
-			CultureInfo.GetCultures(CultureTypes.AllCultures)
-					   .Where(culture => culture != CultureInfo.InvariantCulture)
-					   .OrderBy(culture => culture.DisplayName);
-
-		ObservableCollection<CultureInfo> allLocalesObservableCollection =
-			[with(allLocalesOrderedEnumerable)];
-
-		return new ReadOnlyObservableCollection<CultureInfo>(allLocalesObservableCollection);
 	}
 }

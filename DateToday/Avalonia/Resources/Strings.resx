@@ -285,4 +285,7 @@ Exception message:
   <data name="DateTimeTextFormatter_Exception_UnsupportedOrdinalDaySuffixCulture_MessageTemplate" xml:space="preserve">
     <value>Ordinal day suffix insertion is not supported for culture '{0}'.</value>
   </data>
+  <data name="ContentConfigViewModel_Validation_DateTimeFormat_InputGeneratedEmptyString" xml:space="preserve">
+    <value>Validation of the provided date / time format has demonstrated that your input would generate an empty string, or one that consists only of whitespace.</value>
+  </data>
 </root>
