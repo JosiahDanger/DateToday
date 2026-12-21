@@ -166,7 +166,7 @@
 	</Style>
 
 	<Style Selector="TextBlock.AppVersion">
-		<Setter Property="FontFamily" Value="fonts:FontCollection#Drafting* Mono" />
+		<Setter Property="FontFamily" Value="fonts:FontCollection#Drafting Mono" />
 		<Setter Property="FontSize" Value="9" />
 		<Setter Property="FontWeight" Value="ExtraLight" />
 		<Setter Property="HorizontalAlignment" Value="Center" />

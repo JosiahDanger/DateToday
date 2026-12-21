@@ -169,7 +169,7 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Documentation: &apos;Custom date and time format strings&apos;.
+        ///   Looks up a localized string similar to Online Documentation: &apos;Custom date and time format strings&apos;.
         /// </summary>
         public static string ContentConfigView_HyperlinkButton_DateTimeFormatField_Documentation_Content {
             get {

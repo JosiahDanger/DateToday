@@ -28,7 +28,7 @@ namespace DateToday.Avalonia.ViewModels;
 /// The intent here is to prevent the possible occurence of binding feedback loops.
 /// </para>
 /// <para>
-/// The WidgetViewModel can update via the <see cref="WidgetModelMutationService" /> the
+/// The WidgetViewModel updates via the <see cref="WidgetModelMutationService" /> the
 /// <see cref="WidgetModel.Position" /> property only; it otherwise does not mutate the WidgetModel.
 /// </para>
 /// </remarks>

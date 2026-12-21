@@ -229,7 +229,7 @@ Please consider raising an Issue.</value>
     <value>Date / time format:</value>
   </data>
   <data name="ContentConfigView_HyperlinkButton_DateTimeFormatField_Documentation_Content" xml:space="preserve">
-    <value>Documentation: 'Custom date and time format strings'</value>
+    <value>Online Documentation: 'Custom date and time format strings'</value>
   </data>
   <data name="ContentConfigView_HyperlinkButton_DateTimeFormatField_Documentation_NavigateUri" xml:space="preserve">
     <value>https://learn.microsoft.com/dotnet/standard/base-types/custom-date-and-time-format-strings</value>

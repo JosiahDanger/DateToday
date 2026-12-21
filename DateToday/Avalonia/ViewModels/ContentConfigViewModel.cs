@@ -28,11 +28,12 @@ namespace DateToday.Avalonia.ViewModels;
 /// <para>
 /// Validation of the <see cref="DateTimeFormat" /> field via <see cref="ValidateDateTimeFormat" />
 /// might seem unintuitive at first. Consider that, in order to test whether an input format string
-/// is valid, it is necessary to format a <see cref="DateTime" /> object using it. Therefore, the
-/// validation process always produces a formatted string representation of the input DateTime
-/// object. I have decided that the app should actually use this formatted string. The alternative
-/// would be to throw it away, and instruct the <see cref="WidgetViewModel" /> to generate a new one
-/// when the WidgetModel's <see cref="ContentConfig.DateTimeFormat" /> is updated. Instead, the new
+/// is valid, it is necessary to format a <see cref="DateTime" /> object using it. In other words,
+/// when the input format string is valid, the process of validating it always produces a formatted
+/// string representation of the input DateTime object. I have decided that the app should actually
+/// use this formatted string. The alternative would be to throw it away, and instruct the
+/// <see cref="WidgetViewModel" /> to generate a new one when the WidgetModel's
+/// <see cref="ContentConfig.DateTimeFormat" /> is updated. Instead, the new
 /// <see cref="ContentConfig.DateTimeText" /> value is sent to the WidgetModel via the
 /// <see cref="WeakReferenceMessenger" />. This occurs in
 /// <see cref="OnPropertyChanged(PropertyChangedEventArgs)" />.

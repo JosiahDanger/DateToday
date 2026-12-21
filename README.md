@@ -21,13 +21,13 @@ A [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software) app for **
 - The app's theme adjusts to that of your operating system.
 - Supports high-DPI monitors.
 - A [portable application](https://en.wikipedia.org/wiki/Portable_application). Just run the executable. No installation necessary.
-- The executable is only 11 MB in size.
+- The executable is less than 11 MB in size.
 - The groundwork has been laid for future translations into different languages.
 
 ## Use Cases
 
-- Do you find it inconvenient that you need to click the clock on your taskbar in order to find out what the date is, or what day of the week it is?
-  - DateToday makes this information available directly on your desktop.
+- Do you find it mildly inconvenient that you need to click the clock on your taskbar in order to find out what the date is, or what day of the week it is?
+  - DateToday makes this information readily available when your desktop is displayed.
 
 - Are you into the aesthetic desktop customisation scene? Perhaps you use [Wallpaper Engine](https://www.wallpaperengine.io/en)?
   - DateToday will make a charming addition to your screen.
@@ -38,8 +38,8 @@ A [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software) app for **
 - Do you find it difficult to meet deadlines?
   - DateToday can remind you plainly of the current date, in such a way that it won't slip your mind.
 
-- Does your minimal Linux desktop environment not provide a convenient means of checking the time or date?
-  - DateToday only occupies about 65 MB of RAM while running, so you'll have plenty of overhead for watching gay furry porn on your ThinkPad X220.
+- Does your minimal Linux desktop environment not provide a convenient means of checking the date or time?
+  - DateToday only occupies about 62 MB of RAM while running, so you'll have plenty of overhead for watching gay furry porn on your ThinkPad X220.
 
 ---
 
@@ -62,7 +62,17 @@ I perform Windows builds, test them, and distribute them via GitHub. I want to d
 
 ### My Position on AI Use
 
-This is not a [vibe-coded](https://en.wikipedia.org/wiki/Vibe_coding) app. The extent of my AI use is limited to code reviews and bug-fixes. AI is **not** used for source code generation.
+This is not a [vibe-coded](https://en.wikipedia.org/wiki/Vibe_coding) app. AI is **not** used for source code generation.
+
+However…
+
+- I use AI to **provide code reviews of my own pending changes**.
+
+- I use AI to **identify the causes of bugs, and propose solutions**.
+
+- I sometimes **choose independenly to manually implement changes proposed by AI**.
+
+I do not use AI for any other purposes.
 
 ### Special Thanks
 

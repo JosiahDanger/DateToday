@@ -57,7 +57,6 @@
 	<!-- Avalonia Resources -->
 	<ItemGroup>
 		<AvaloniaResource Include="Avalonia\Fonts\*.otf" />
-		<AvaloniaResource Include="Avalonia\Fonts\*.ttf" />
 		<AvaloniaResource Include="Avalonia\Geometries\Icons.axaml" />
 	</ItemGroup>
 
