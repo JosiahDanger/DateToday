@@ -26,8 +26,8 @@ A [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software) app for **
 
 ## Use Cases
 
-- Do you find it mildly inconvenient that you need to click the clock on your taskbar in order to find out what the date is, or what day of the week it is?
-  - DateToday makes this information readily available when your desktop is displayed.
+- Do you find it *mildly inconvenient* that you need to click the clock on your taskbar in order to find out what the current date is, or what day of the week it is?
+  - DateToday can make this information readily available whenever your desktop is visible.
 
 - Are you into the aesthetic desktop customisation scene? Perhaps you use [Wallpaper Engine](https://www.wallpaperengine.io/en)?
   - DateToday will make a charming addition to your screen.
@@ -67,9 +67,7 @@ This is not a [vibe-coded](https://en.wikipedia.org/wiki/Vibe_coding) app. AI is
 However…
 
 - I use AI to **provide code reviews of my own pending changes**.
-
 - I use AI to **identify the causes of bugs, and propose solutions**.
-
 - I sometimes **choose independenly to manually implement changes proposed by AI**.
 
 I do not use AI for any other purposes.
