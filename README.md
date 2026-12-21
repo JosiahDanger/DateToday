@@ -41,6 +41,44 @@ A [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software) app for **
 - Does your minimal Linux desktop environment not provide a convenient means of checking the date or time?
   - DateToday only occupies about 62 MB of RAM while running, so you'll have plenty of overhead for watching gay furry porn on your ThinkPad X220.
 
+## FAQ
+
+1. *What is an ordinal day suffix?*
+
+   Ordinal suffixes, also known as [ordinal indicators](https://en.wikipedia.org/wiki/Ordinal_indicator), may be appended to a numeral in order to indicate that it is an ordinal number. Ordinal numbers, as opposed to cardinal numbers, are used to describe position in a sequence. For example, the position of the current day within the current month.
+
+   The English language uses the following ordinal suffixes: 'st', 'nd', 'rd', and 'th'.
+
+2. *Under what conditions may I insert an ordinal day suffix into my date / time format?*
+
+   Ordinal day suffix insertion is currently supported for English, French, and German locales.
+
+   In addition, the following criteria must be met:
+
+   1. Your date / time format must contain an unescaped, unquoted, unrepeated `d` character.
+  
+   2. Your date / time format must be a *custom date and time format string*, as opposed to a *single custom format specifier*. That is, it must have a length of at least two characters. See [the documentation](https://learn.microsoft.com/dotnet/standard/base-types/custom-date-and-time-format-strings#notes).
+
+3. *What is an 'anchored corner'?*
+
+   The widget has four corners. A corner of your choice will become anchored to your desktop. When the widget changes in size, the selected corner will remain fixed in place.
+
+   This feature is useful when the widget does not live in the top-left corner of your desktop. For example, if I want the widget to live in the top-right corner of my desktop, I might choose to anchor the widget's top-right corner. In doing so, the widget's text will never extend rightward, outside the bounds of my desktop.
+
+   The secondary role of the anchored corner is pertinent to a scenario in which the widget is dragged between monitors and released: the widget snaps to whichever monitor is opposite the anchored corner.
+
+4. *Where is my widget configuration saved?*
+
+   - Windows: `C:\Users\<user>\AppData\Roaming\DateToday\datetoday-widget-state.json`
+   - macOS: `/Users/<user>/Library/Application Support/DateToday/datetoday-widget-state.json`
+   - Linux: `/home/<user>/.config/DateToday/datetoday-widget-state.json`
+
+   Do not manually edit your widget configuration file.
+
+5. *I found a bug! What should I do?*
+
+   Please [open an Issue](https://github.com/JosiahDanger/DateToday/issues/new/choose).
+
 ---
 
 ### Privacy
