@@ -39,7 +39,7 @@ A [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software) app for **
   - DateToday can remind you plainly of the current date, in such a way that it won't slip your mind.
 
 - Does your minimal Linux desktop environment not provide a convenient means of checking the date or time?
-  - DateToday only occupies about 62 MB of RAM while running, so you'll have plenty of overhead for watching gay furry porn on your ThinkPad X220.
+  - DateToday only occupies about 62 MB of RAM while running, so you'll have plenty of overhead for watching gay furry porn on your obsolete ThinkPad X220.
 
 ## FAQ
 
@@ -69,11 +69,13 @@ A [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software) app for **
 
 4. *Where is my widget configuration saved?*
 
-   - Windows: `C:\Users\<user>\AppData\Roaming\DateToday\datetoday-widget-state.json`
-   - macOS: `/Users/<user>/Library/Application Support/DateToday/datetoday-widget-state.json`
-   - Linux: `/home/<user>/.config/DateToday/datetoday-widget-state.json`
+   | OS      | Filepath                                                                          |
+   | ------- | --------------------------------------------------------------------------------- |
+   | Windows | `C:\Users\<user>\AppData\Roaming\DateToday\datetoday-widget-state.json`           |
+   | macOS   | `/Users/<user>/Library/Application Support/DateToday/datetoday-widget-state.json` |
+   | Linux   | `/home/<user>/.config/DateToday/datetoday-widget-state.json`                      |
 
-   Do not manually edit your widget configuration file.
+   **Do not manually edit your widget configuration file.**
 
 5. *I found a bug! What should I do?*
 
