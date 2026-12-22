@@ -51,13 +51,17 @@ A [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software) app for **
 
 2. *Under what conditions may I insert an ordinal day suffix into my date / time format?*
 
-   Ordinal day suffix insertion is currently supported for English, French, and German locales.
+   Opt-in, intelligent ordinal day suffix insertion is supported only for English, French, Greek, Italian, Portuguese, and Spanish.
 
    In addition, the following criteria must be met:
 
    1. Your date / time format must contain an unescaped, unquoted, unrepeated `d` character.
   
    2. Your date / time format must be a *custom date and time format string*, as opposed to a *single custom format specifier*. That is, it must have a length of at least two characters. See [the documentation](https://learn.microsoft.com/dotnet/standard/base-types/custom-date-and-time-format-strings#notes).
+
+   Note that the following locales only use an ordinal day suffix for the first day of the month: French, Greek, Italian, Portuguese, Spanish.
+
+   In other locales, identical ordinal indicators follow the day numeral regardless of its position in the month. For example, in German, the static '.' character is inserted after any day numeral. If you wish for dates to be displayed with these symbols, you may simply insert them manually into your custom date format.
 
 3. *What is an 'anchored corner'?*
 

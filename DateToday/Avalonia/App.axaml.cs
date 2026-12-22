@@ -143,6 +143,7 @@ internal sealed partial class App : Application, IDisposable
 		{
 			/* Dispose() must be called before the primary application window is closed, otherwise
 			 * it won't be executed. */
+
 			this.Dispose();
 
 			await Dispatcher.UIThread.InvokeAsync(() => widgetView.Close());

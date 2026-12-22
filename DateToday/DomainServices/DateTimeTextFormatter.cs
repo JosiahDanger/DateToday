@@ -180,7 +180,17 @@ internal partial class DateTimeTextFormatter
 			OrdinalDaySuffixSupportedCulture.French =>
 				GetFrenchOrdinalDaySuffix(dayNumberInMonth),
 
-			OrdinalDaySuffixSupportedCulture.German => ".",
+			OrdinalDaySuffixSupportedCulture.Greek =>
+				GetGreekOrdinalDaySuffix(dayNumberInMonth),
+
+			OrdinalDaySuffixSupportedCulture.Italian =>
+				GetItalianOrdinalDaySuffix(dayNumberInMonth),
+
+			OrdinalDaySuffixSupportedCulture.Portuguese =>
+				GetPortugueseOrdinalDaySuffix(dayNumberInMonth),
+
+			OrdinalDaySuffixSupportedCulture.Spanish =>
+				GetSpanishOrdinalDaySuffix(dayNumberInMonth),
 
 			_ => throw CreateUnsupportedCultureException(culture)
 		};
@@ -198,5 +208,25 @@ internal partial class DateTimeTextFormatter
 	private static string GetFrenchOrdinalDaySuffix(int dayNumberInMonth)
 	{
 		return dayNumberInMonth == 1 ? "er" : string.Empty;
+	}
+
+	private static string GetGreekOrdinalDaySuffix(int dayNumberInMonth)
+	{
+		return dayNumberInMonth == 1 ? "η" : string.Empty;
+	}
+
+	private static string GetItalianOrdinalDaySuffix(int dayNumberInMonth)
+	{
+		return dayNumberInMonth == 1 ? "º" : string.Empty;
+	}
+
+	private static string GetPortugueseOrdinalDaySuffix(int dayNumberInMonth)
+	{
+		return dayNumberInMonth == 1 ? "º" : string.Empty;
+	}
+
+	private static string GetSpanishOrdinalDaySuffix(int dayNumberInMonth)
+	{
+		return dayNumberInMonth == 1 ? ".º" : string.Empty;
 	}
 }
