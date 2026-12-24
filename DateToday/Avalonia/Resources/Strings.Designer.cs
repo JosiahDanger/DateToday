@@ -133,15 +133,6 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Only the WidgetView may instigate closure of itself..
-        /// </summary>
-        public static string Application_Exception_UnsupportedWidgetViewClosureInstigator {
-            get {
-                return ResourceManager.GetString("Application_Exception_UnsupportedWidgetViewClosureInstigator", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Failed to determine the filepath of the app executable..
         /// </summary>
         public static string AppVersionProvider_Exception_ExecutableFilepathNotAvailable {
@@ -404,14 +395,16 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The app failed to read your existing widget configuration from the following directory: 
-        ///{0} 
+        ///   Looks up a localized string similar to The app failed to read your existing widget configuration from the following directory:
         ///
-        ///A default widget configuration will be used instead. 
+        ///{0}
         ///
-        ///If you were particularly attached to your existing configuration, you now have a window of opportunity before it is overwritten within which to make a manual backup.
+        ///A default widget configuration will be used instead.
         ///
-        ///Exception message: 
+        ///If you were particularly attached to your existing configuration, you now have a window of opportunity before it is overwritten within which to make a manual backup. Keep this message dialog open while you do so.
+        ///
+        ///Exception message:
+        ///
         ///{1}.
         /// </summary>
         public static string Suspension_Exception_FailedToDeserialiseState_MessageTemplate {
@@ -421,10 +414,12 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The app failed to save your widget configuration to the following directory: 
+        ///   Looks up a localized string similar to The app failed to save your widget configuration to the following directory:
+        ///
         ///{0}
         ///
-        ///Exception message: 
+        ///Exception message:
+        ///
         ///{1}.
         /// </summary>
         public static string Suspension_Exception_FailedToPersistState_MessageTemplate {
@@ -470,10 +465,12 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An unhandled exception has occurred in Area: 
+        ///   Looks up a localized string similar to An unhandled exception has occurred in Area:
+        ///
         ///{0}
         ///
-        ///Exception message: 
+        ///Exception message:
+        ///
         ///{1}
         ///
         ///Please consider raising an Issue..
@@ -503,20 +500,20 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Exit.
+        /// </summary>
+        public static string WidgetView_ContextMenu_MenuItem_ExitApplication {
+            get {
+                return ResourceManager.GetString("WidgetView_ContextMenu_MenuItem_ExitApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string WidgetView_ContextMenu_MenuItem_OpenSettingsView {
             get {
                 return ResourceManager.GetString("WidgetView_ContextMenu_MenuItem_OpenSettingsView", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Save and Exit.
-        /// </summary>
-        public static string WidgetView_ContextMenu_MenuItem_SaveAndExitApplication {
-            get {
-                return ResourceManager.GetString("WidgetView_ContextMenu_MenuItem_SaveAndExitApplication", resourceCulture);
             }
         }
         

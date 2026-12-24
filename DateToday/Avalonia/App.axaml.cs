@@ -13,32 +13,12 @@ using DateToday.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.IO;
-using System.Text;
-using System.Text.Json.Serialization.Metadata;
 using System.Threading.Tasks;
 
 namespace DateToday.Avalonia;
 
 internal sealed partial class App : Application, IDisposable
 {
-	private static readonly JsonTypeInfo<WidgetModelDto> widgetModelDtoTypeInfo =
-		WidgetModelDtoSerialiserContext.Default.WidgetModelDto;
-
-	private static readonly string s_dateTodayPersistedStateFilename =
-		Strings.Suspension_Filename_WidgetState;
-
-	private static readonly string s_dateTodayPersistedStateDirectoryPath =
-		Path.Combine(
-			Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-			Strings.Suspension_DirectoryName_DateToday);
-
-	private static readonly CompositeFormat s_failedToPersistStateExceptionFormat =
-		CompositeFormat.Parse(Strings.Suspension_Exception_FailedToPersistState_MessageTemplate);
-
-	private static readonly CompositeFormat s_failedToDeserialiseStateExceptionFormat =
-		CompositeFormat.Parse(
-			Strings.Suspension_Exception_FailedToDeserialiseState_MessageTemplate);
-
 	/// <summary>
 	/// The dependency injection container. Instantiated exactly once in
 	/// <see cref="OnFrameworkInitializationCompleted" />. It remains active throughout the entire
@@ -46,7 +26,6 @@ internal sealed partial class App : Application, IDisposable
 	/// </summary>
 
 	private ServiceProvider? _services;
-	private IOException? _startupDeserialisationException;
 	private bool _isAppShutdownAfoot;
 
 	public override void Initialize()
@@ -62,27 +41,15 @@ internal sealed partial class App : Application, IDisposable
 	/// </summary>
 	/// <remarks>
 	/// In the event that a persisted application state exists, deserialisation failure is recorded
-	/// in <see cref="App._startupDeserialisationException" /> for later error handling.
+	/// in <see cref="WidgetSuspensionService.LoadStateException" /> for later error handling.
 	/// </remarks>
 
 	public override void OnFrameworkInitializationCompleted()
 	{
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopLifetime)
 		{
-			GenericSuspensionService.TryLoadState(
-				out WidgetModelDto? restoredWidgetModelDtoOrNull,
-				out _startupDeserialisationException,
-				widgetModelDtoTypeInfo,
-				s_dateTodayPersistedStateDirectoryPath,
-				s_dateTodayPersistedStateFilename,
-				s_failedToDeserialiseStateExceptionFormat);
-
-			WidgetModel widgetModel =
-				restoredWidgetModelDtoOrNull?.ToModel()
-				?? WidgetModel.CreateDefault();
-
 			_services = new ServiceCollection()
-				.AddDomainServices(widgetModel)
+				.AddDomainServices()
 				.AddPresentationServices(this)
 				.BuildServiceProvider();
 
@@ -117,24 +84,29 @@ internal sealed partial class App : Application, IDisposable
 	/// </para>
 	/// </remarks>
 
-	private async Task CleanUpAndCloseAsync(
-		WidgetModel widgetModel, WidgetView widgetView, WidgetDialogService widgetDialogService)
+	private async Task CleanUpAndCloseAsync()
 	{
+		if (_services == null)
+		{
+			throw new InvalidOperationException(Strings.Application_Exception_ServiceProvider_Null);
+		}
+
+		WidgetView widgetView = _services.GetRequiredService<WidgetView>();
+
 		widgetView.Opened -= OnWidgetViewOpened;
 		widgetView.Closing -= OnWidgetViewClosing;
 
-		WidgetModelDto widgetModelDto = WidgetModelDto.FromModel(widgetModel);
+		WidgetModel widgetModel = _services.GetRequiredService<WidgetModel>();
+
+		WidgetSuspensionService widgetSuspensionService =
+			_services.GetRequiredService<WidgetSuspensionService>();
+
+		WidgetDialogService widgetDialogService =
+			_services.GetRequiredService<WidgetDialogService>();
 
 		try
 		{
-			if (!GenericSuspensionService
-				.TrySaveState(
-					widgetModelDto,
-					out IOException? ex,
-					widgetModelDtoTypeInfo,
-					s_dateTodayPersistedStateDirectoryPath,
-					s_dateTodayPersistedStateFilename,
-					s_failedToPersistStateExceptionFormat))
+			if (!widgetSuspensionService.TrySaveState(widgetModel, out IOException? ex))
 			{
 				await widgetDialogService.ShowAlertAsync(
 					AlertFlavour.Warning,
@@ -163,12 +135,6 @@ internal sealed partial class App : Application, IDisposable
 	/// the application is terminated. This independent asynchronous cleanup task is intentionally
 	/// not awaited; application shutdown will proceed afterwards.
 	/// </remarks>
-	/// <exception cref="InvalidOperationException">
-	/// Thrown if the dependency injection container has not been instantiated, or if the event
-	/// sender is not the expected WidgetView instance. Note that, even if application shutdown is
-	/// instigated by the operating system, such as through the Task Manager, the event sender has
-	/// been observed to be the WidgetView.
-	/// </exception>
 
 	private void OnWidgetViewClosing(object? sender, WindowClosingEventArgs e)
 	{
@@ -178,34 +144,17 @@ internal sealed partial class App : Application, IDisposable
 		}
 
 		_isAppShutdownAfoot = true;
-
-		if (_services == null)
-		{
-			throw new InvalidOperationException(Strings.Application_Exception_ServiceProvider_Null);
-		}
-
-		if (sender is not WidgetView widgetView)
-		{
-			throw new InvalidOperationException(
-				Strings.Application_Exception_UnsupportedWidgetViewClosureInstigator);
-		}
-
 		e.Cancel = true;
 
-		WidgetModel widgetModel = _services.GetRequiredService<WidgetModel>();
-
-		WidgetDialogService widgetDialogService =
-			_services.GetRequiredService<WidgetDialogService>();
-
-		_ = CleanUpAndCloseAsync(widgetModel, widgetView, widgetDialogService);
+		_ = CleanUpAndCloseAsync();
 	}
 
 	/// <summary>
 	/// Handles the <see cref="WidgetView" /> <see cref="Window.Opened" /> event. Its
 	/// responsibilities include instantiation of the <see cref="WidgetDialogService" /> and
 	/// <see cref="UnhandledExceptionNotifier" />. An alert is displayed to the user if prior
-	/// deserialisation of the application state by
-	/// <see cref="OnFrameworkInitializationCompleted" /> was unsuccessful.
+	/// deserialisation of the application state by the <see cref="WidgetSuspensionService" />
+	/// raised an exception.
 	/// </summary>
 	/// <remarks>
 	/// It is intentional that this event handler is responsible for instantiating the
@@ -232,11 +181,14 @@ internal sealed partial class App : Application, IDisposable
 		// Force instantiation of the UnhandledExceptionNotifier.
 		_ = _services.GetRequiredService<UnhandledExceptionNotifier>();
 
-		if (_startupDeserialisationException != null)
+		WidgetSuspensionService widgetSuspensionService =
+			_services.GetRequiredService<WidgetSuspensionService>();
+
+		if (widgetSuspensionService.LoadStateException is IOException ex)
 		{
 			await widgetDialogService.ShowAlertAsync(
 				AlertFlavour.Warning,
-				_startupDeserialisationException.Message
+				ex.Message
 			).ConfigureAwait(false);
 		}
 	}
