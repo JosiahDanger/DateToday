@@ -17,7 +17,7 @@ A [FOSS](https://en.wikipedia.org/wiki/Free_and_open-source_software) app for **
 - Choose one of three gorgeous text rendering modes.
 - Drag the widget to any monitor; it will never go off-screen.
 - Anchor to your desktop any one of the widget's four corners. If the widget changes in size, the selected corner will remain fixed in place.
-- Settings are saved and restored automatically, including where and on which monitor the widget is displayed.
+- Settings are saved when the app closes and are restored automatically, including where and on which monitor the widget is displayed.
 - The app's theme adjusts to that of your operating system.
 - Supports high-DPI monitors.
 - A [portable application](https://en.wikipedia.org/wiki/Portable_application). Just run the executable. No installation necessary.

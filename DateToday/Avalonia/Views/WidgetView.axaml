@@ -45,7 +45,7 @@
 			<MenuItem
 				Classes="WidgetContextMenuItem"
 				Command="{Binding CloseApplicationCommand, Mode=OneTime}"
-				Header="{x:Static res:Strings.WidgetView_ContextMenu_MenuItem_ExitApplication}">
+				Header="{x:Static res:Strings.WidgetView_ContextMenu_MenuItem_SaveAndExitApplication}">
 
 				<MenuItem.Icon>
 					<PathIcon Name="ExitApplicationIcon" />

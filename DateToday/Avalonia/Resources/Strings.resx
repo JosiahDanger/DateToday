@@ -123,8 +123,8 @@
   <data name="WidgetView_ContextMenu_MenuItem_OpenSettingsView" xml:space="preserve">
     <value>Settings</value>
   </data>
-  <data name="WidgetView_ContextMenu_MenuItem_ExitApplication" xml:space="preserve">
-    <value>Exit</value>
+  <data name="WidgetView_ContextMenu_MenuItem_SaveAndExitApplication" xml:space="preserve">
+    <value>Save and Exit</value>
   </data>
   <data name="ActionScheduler_Exception_RefreshIntervalSeconds_Zero" xml:space="preserve">
     <value>The value of RefreshIntervalSeconds must be greater than zero.</value>

@@ -41,10 +41,8 @@ internal partial class DateTimeTextFormatter
 	/// A formatted string representation of the input <see cref="DateTime" /> object.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// Thrown when <paramref name="format" /> is <see langword="null" />.
-	/// </exception>
-	/// <exception cref="ArgumentNullException">
-	/// Thrown when <paramref name="culture" /> is <see langword="null" />.
+	/// Thrown when <paramref name="format" /> or <paramref name="culture" /> are
+	/// <see langword="null" />.
 	/// </exception>
 	/// <exception cref="FormatException">
 	/// Thrown when <paramref name="format" /> is not a valid date and time format string.

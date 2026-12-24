@@ -503,20 +503,20 @@ namespace DateToday.Avalonia.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Exit.
-        /// </summary>
-        public static string WidgetView_ContextMenu_MenuItem_ExitApplication {
-            get {
-                return ResourceManager.GetString("WidgetView_ContextMenu_MenuItem_ExitApplication", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Settings.
         /// </summary>
         public static string WidgetView_ContextMenu_MenuItem_OpenSettingsView {
             get {
                 return ResourceManager.GetString("WidgetView_ContextMenu_MenuItem_OpenSettingsView", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save and Exit.
+        /// </summary>
+        public static string WidgetView_ContextMenu_MenuItem_SaveAndExitApplication {
+            get {
+                return ResourceManager.GetString("WidgetView_ContextMenu_MenuItem_SaveAndExitApplication", resourceCulture);
             }
         }
         

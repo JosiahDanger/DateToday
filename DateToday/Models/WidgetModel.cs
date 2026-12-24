@@ -24,4 +24,11 @@ internal sealed partial class WidgetModel(
 
 	[ObservableProperty]
 	public partial AppConfig App { get; internal set; } = app;
+
+	public static WidgetModel CreateDefault() =>
+		new(
+			WidgetModelDefaults.DefaultContentConfig,
+			WidgetModelDefaults.DefaultPositionConfig,
+			WidgetModelDefaults.DefaultFontConfig,
+			WidgetModelDefaults.DefaultAppConfig);
 }
